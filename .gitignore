@@ -1,0 +1,46 @@
+# ========================================
+# MPLS L3VPN PROJECT - GITIGNORE
+# ========================================
+
+# Private GNS3 project archives
+*.gns3project
+*.gns3
+*.zip
+
+# Proprietary images and emulator files
+*.image
+*.bin
+*.qcow2
+*.iso
+*.ghost
+*.nvram
+*.vmdk
+project-files/
+images/
+
+# Credentials and private keys
+*.pem
+*.key
+*.ppk
+.env
+.env.*
+*private-config*
+credentials.json
+.aws/
+.ssh/
+
+# Temporary files and logs
+*.log
+*.tmp
+*.lock
+
+# IDE and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Original command history and private backup
+/MPLS_L3VPN
+/MPLS_L3VPN.txt

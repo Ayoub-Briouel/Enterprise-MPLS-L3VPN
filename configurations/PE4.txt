@@ -1,0 +1,170 @@
+!
+
+!
+! Last configuration change at 16:15:20 UTC Wed Dec 9 2026
+!
+version 15.2
+service timestamps debug datetime msec
+service timestamps log datetime msec
+!
+hostname PE4
+!
+boot-start-marker
+boot-end-marker
+!
+!
+!
+no aaa new-model
+no ip icmp rate-limit unreachable
+!
+ip vrf ENTERPRISE
+ rd 65000:104
+ route-target export 65000:100
+ route-target import 65000:100
+!
+!
+!
+!
+!
+!
+no ip domain lookup
+ip cef
+no ipv6 cef
+!
+!
+mpls label protocol ldp
+multilink bundle-name authenticated
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+ip tcp synwait-time 5
+! 
+!
+!
+!
+!
+!
+!
+!
+!
+interface Loopback0
+ ip address 10.255.0.4 255.255.255.255
+!
+interface FastEthernet0/0
+ description LINK-TO-P1
+ ip address 10.0.0.25 255.255.255.252
+ ip ospf network point-to-point
+ duplex full
+ mpls ip
+!
+interface FastEthernet1/0
+ description LINK-TO-P2
+ ip address 10.0.0.29 255.255.255.252
+ ip ospf network point-to-point
+ speed auto
+ duplex auto
+ mpls ip
+!
+interface FastEthernet1/1
+ description LINK-TO-CE4
+ ip vrf forwarding ENTERPRISE
+ ip address 172.16.4.1 255.255.255.252
+ speed auto
+ duplex auto
+!
+interface FastEthernet2/0
+ no ip address
+ shutdown
+ speed auto
+ duplex auto
+!
+interface FastEthernet2/1
+ no ip address
+ shutdown
+ speed auto
+ duplex auto
+!
+interface FastEthernet3/0
+ no ip address
+ shutdown
+ speed auto
+ duplex auto
+!
+interface FastEthernet3/1
+ no ip address
+ shutdown
+ speed auto
+ duplex auto
+!
+router ospf 1
+ router-id 10.255.0.4
+ passive-interface Loopback0
+ network 10.0.0.24 0.0.0.3 area 0
+ network 10.0.0.28 0.0.0.3 area 0
+ network 10.255.0.4 0.0.0.0 area 0
+!
+router bgp 65000
+ bgp router-id 10.255.0.4
+ bgp log-neighbor-changes
+ no bgp default ipv4-unicast
+ neighbor 10.255.0.1 remote-as 65000
+ neighbor 10.255.0.1 update-source Loopback0
+ neighbor 10.255.0.2 remote-as 65000
+ neighbor 10.255.0.2 update-source Loopback0
+ neighbor 10.255.0.3 remote-as 65000
+ neighbor 10.255.0.3 update-source Loopback0
+ !
+ address-family ipv4
+ exit-address-family
+ !
+ address-family vpnv4
+  neighbor 10.255.0.1 activate
+  neighbor 10.255.0.1 send-community extended
+  neighbor 10.255.0.2 activate
+  neighbor 10.255.0.2 send-community extended
+  neighbor 10.255.0.3 activate
+  neighbor 10.255.0.3 send-community extended
+ exit-address-family
+ !
+ address-family ipv4 vrf ENTERPRISE
+  redistribute static
+ exit-address-family
+!
+ip forward-protocol nd
+!
+!
+no ip http server
+no ip http secure-server
+ip route vrf ENTERPRISE 192.168.40.0 255.255.255.0 172.16.4.2
+!
+!
+mpls ldp router-id Loopback0 force
+!
+!
+control-plane
+!
+!
+line con 0
+ exec-timeout 0 0
+ privilege level 15
+ logging synchronous
+ stopbits 1
+line aux 0
+ exec-timeout 0 0
+ privilege level 15
+ logging synchronous
+ stopbits 1
+line vty 0 4
+ login
+!
+!
+end
